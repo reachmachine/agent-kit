@@ -68,7 +68,6 @@ def run(ctx: Context, config: Config | None = None, threshold: int = 2) -> list[
     """
     allowed = ALLOWED | set(config.helper_names_allowed if config else [])
     problems = []
-    changed = set(ctx.paths())
     sources = None
     for change in ctx.changes:
         if not change.path.endswith(".py") or _in_shared_module(change.path):
@@ -87,7 +86,9 @@ def run(ctx: Context, config: Config | None = None, threshold: int = 2) -> list[
                 continue
             if sources is None:
                 sources = ctx.python_sources()
-            owners = _existing_owners(sources, name, skip=changed, lane=_lane(change.path))
+            # Edited modules still own their helpers at head. Exclude only
+            # the candidate itself when counting the other copies.
+            owners = _existing_owners(sources, name, skip={change.path}, lane=_lane(change.path))
             if len(owners) >= threshold:
                 where = ", ".join(owners[:3])
                 problems.append(

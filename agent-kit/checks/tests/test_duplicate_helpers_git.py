@@ -82,3 +82,52 @@ def test_cli_uses_requested_commit(tmp_path, monkeypatch, folder, existing_owner
     assert check() == expected
     git("commit", "-qm", "change checked-out files")
     assert check() == expected
+
+
+@pytest.mark.parametrize("folder", ["", "svc"])
+@pytest.mark.parametrize("owner_change", ["unchanged", "comment", "remove", "delete"])
+def test_cli_counts_edited_owners_at_head(tmp_path, monkeypatch, capsys, folder, owner_change):
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "-c", "user.name=Test",
+             "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false", *args],
+            check=True, capture_output=True,
+        )
+
+    git("init", "-q")
+    source_dir = tmp_path / folder
+    source_dir.mkdir(exist_ok=True)
+    helper = "def normalize():\n    return 1\n"
+    for name in ("a.py", "b.py"):
+        (source_dir / name).write_text(helper, encoding="utf-8")
+    config = tmp_path / "project.yml"
+    config.write_text("limits: {max_file_lines: 300}\n", encoding="utf-8")
+    monkeypatch.setenv("AGENT_KIT_CONFIG", str(config))
+    git("add", ".")
+    git("commit", "-qm", "two owners")
+
+    (source_dir / "c.py").write_text(helper + "# new module\n", encoding="utf-8")
+    original = source_dir / "a.py"
+    if owner_change == "comment":
+        original.write_text(helper + "# unrelated edit\n", encoding="utf-8")
+    elif owner_change == "remove":
+        original.write_text("# helper moved to c.py\n", encoding="utf-8")
+    elif owner_change == "delete":
+        original.unlink()
+    git("add", ".")
+    git("commit", "-qm", "add or move helper")
+
+    result = run_all.main([
+        "--repo", str(tmp_path), "--base", "HEAD~1", "--head", "HEAD",
+        "--only", "duplicate-helpers",
+    ])
+    output = capsys.readouterr()
+    assert output.err == ""
+    if owner_change in ("unchanged", "comment"):
+        assert result == 1
+        candidate = (Path(folder) / "c.py").as_posix()
+        assert f"{candidate} adds 'normalize'" in output.out
+        assert "2+ modules" in output.out
+    else:
+        assert result == 0
+        assert "All 1 checks passed" in output.out
