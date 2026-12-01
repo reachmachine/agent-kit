@@ -122,7 +122,8 @@ def from_git(repo_root: Path, base: str = "HEAD~1", head: str = "HEAD") -> Conte
     branch = _git(repo, "rev-parse", "--abbrev-ref", "HEAD").strip()
     # "<head> <parent>..." -- three or more ids means two or more parents.
     parents = _git(repo, "rev-list", "--parents", "-n", "1", head).split()
-    names = _git(repo, "diff", "--name-only", base, head, "--", required=True).split()
+    # NUL separators preserve whitespace and avoid Git's filename quoting.
+    names = _git(repo, "diff", "--name-only", "-z", base, head, "--", required=True).split("\x00")
     changes = [
         Change(
             path=name,
@@ -130,7 +131,7 @@ def from_git(repo_root: Path, base: str = "HEAD~1", head: str = "HEAD") -> Conte
             lines_after=_count_lines(repo, head, name),
             added_lines=_added_lines(repo, base, head, name),
         )
-        for name in names
+        for name in names if name
     ]
     return Context(
         repo_root=repo,
