@@ -8,7 +8,6 @@ a helper". Nothing checked, so nobody searched.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from git_ctx import Context
 from kit_config import Config
@@ -38,7 +37,7 @@ def _lane(path: str) -> str:
     return path.split("/", 1)[0] if "/" in path else ""
 
 
-def _existing_owners(repo_root: Path, name: str, skip: set[str], lane: str | None = None) -> list[str]:
+def _existing_owners(sources: dict[str, str], name: str, skip: set[str], lane: str | None = None) -> list[str]:
     """Modules that already define `name` at module level.
 
     With `lane`, only modules in the same top-level folder count: a copy the new
@@ -48,15 +47,10 @@ def _existing_owners(repo_root: Path, name: str, skip: set[str], lane: str | Non
     told to import unrelated app functions (found wiring the local gate).
     """
     owners = []
-    for source in repo_root.rglob("*.py"):
-        rel = str(source.relative_to(repo_root))
+    for rel, text in sources.items():
         if rel in skip or "/.git/" in f"/{rel}" or "test" in rel.lower():
             continue
         if lane is not None and _lane(rel) != lane:
-            continue
-        try:
-            text = source.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
             continue
         if any(found == name for found in EXISTING_DEF.findall(text)):
             owners.append(rel)
@@ -75,6 +69,7 @@ def run(ctx: Context, config: Config | None = None, threshold: int = 2) -> list[
     allowed = ALLOWED | set(config.helper_names_allowed if config else [])
     problems = []
     changed = set(ctx.paths())
+    sources = None
     for change in ctx.changes:
         if not change.path.endswith(".py") or _in_shared_module(change.path):
             continue
@@ -90,7 +85,9 @@ def run(ctx: Context, config: Config | None = None, threshold: int = 2) -> list[
             name = match.group(1)
             if name in allowed or name.startswith("test_"):
                 continue
-            owners = _existing_owners(ctx.repo_root, name, skip=changed, lane=_lane(change.path))
+            if sources is None:
+                sources = ctx.python_sources()
+            owners = _existing_owners(sources, name, skip=changed, lane=_lane(change.path))
             if len(owners) >= threshold:
                 where = ", ".join(owners[:3])
                 problems.append(
