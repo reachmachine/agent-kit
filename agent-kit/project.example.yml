@@ -3,6 +3,8 @@
 # Everything else in agent-kit/ is project-neutral and ships unchanged.
 # Any value left as null makes the agents STOP and say which value is missing,
 # rather than run a wrong command and report success.
+# The exception: a key whose comment says what null means (an optional
+# feature that is off, or a kit default).
 
 project:
   name: null                  # e.g. "Acme Analytics" — used in agent greetings only
@@ -13,8 +15,8 @@ project:
 tracker:
   # The single source of truth for who is working on what.
   type: null                  # jira | github | linear | none
-  site: null                  # e.g. yourteam.atlassian.net
-  cloud_id: null              # Jira cloudId (Atlassian MCP needs it)
+  site: null                  # your tracker's web address
+  cloud_id: null              # site id, if your tracker's tool needs one
   project_key: null           # e.g. ABC — tickets look like ABC-123
   ticket_pattern: null        # regex a commit message must match, e.g. '\bABC-\d+\b'
   # Workflow state ids. Names differ per tracker; the agents only use these five.
@@ -65,3 +67,17 @@ quality:
   # A defect category seen this many times in 30 days gets its control promoted
   # one rung (note -> checklist -> script -> setting).
   promote_after: 3
+  # How often the retro role runs. null = weekly, the kit default.
+  # Any plain phrase works, e.g. "daily" or "every two weeks".
+  retro_cadence: null
+
+design:
+  # Folder that holds reviewed designs (agent-kit/patterns/design-gate.md).
+  # null = the design gate is off; agents say so in their hand-back.
+  dir: null
+
+seats:
+  # When one agent session must hand back PARTIAL (agent-kit/patterns/seat-size.md).
+  # null = no kit-wide limit; the brief for each agent names its own.
+  max_context_tokens: null    # e.g. 150000
+  max_tool_calls: null        # e.g. 200

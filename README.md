@@ -1,13 +1,13 @@
 # agent-kit
 
-**Four AI coding agent roles, and the checks that make their rules stick.**
+**Six AI coding agent roles, and the checks that make their rules stick.**
 
 [![tests](https://github.com/reachmachine/agent-kit/actions/workflows/tests.yml/badge.svg?branch=agent-reuse)](https://github.com/reachmachine/agent-kit/actions/workflows/tests.yml)
 
 You wrote the rule down. Your coding agent read it. Then it skipped it.
 
-This kit is our answer to that. It gives you four agent roles (architect,
-executor, reviewer, retro), and it turns the rules that matter into small
+This kit is our answer to that. It gives you six agent roles (architect,
+executor, reviewer, tester, helper, retro), and it turns the rules that matter into small
 scripts that fail a commit. A rule in a prompt is a suggestion. A script that
 turns the build red is a rule.
 
@@ -50,10 +50,13 @@ The kit lives in the `agent-kit/` folder.
 | `agents/architect.md` | Designs, decides and writes the spec. Never writes implementation code. |
 | `agents/executor.md` | Builds one spec end to end in its own worktree, with its tests. |
 | `agents/reviewer.md` | Judges the diff cold. Never sees the author's reasoning. |
-| `agents/retro.md` | Meant to run weekly. Turns recorded mistakes into new checks. Never merges its own pull request. |
-| `charter-core.md` | The rules that are true in any codebase. 131 lines, inside a 150-line budget. |
+| `agents/tester.md` | Checks the real output of finished work and writes a `Proof:` note. No proof, no done. |
+| `agents/helper.md` | A slim helper for one read, count, check or test run. |
+| `agents/retro.md` | Runs weekly by default (you can change the cadence). Turns recorded mistakes into new checks. Never merges its own pull request. |
+| `charter-core.md` | The rules that are true in any codebase. 146 lines, inside a 150-line budget. |
 | `project.example.yml` | The one file you fill in per project: names, branches, commands. |
-| `checks/` | Four checks, one runner, 36 tests. |
+| `checks/` | Four checks, one runner, 39 tests. |
+| `patterns/` | Nine one-page patterns for checks the kit describes but does not ship as scripts, and an optional leadership layer (CEO, COO, CTO, VP of Engineering) as docs. |
 | `defects/` | The record format the retro role learns from. |
 
 The checks are plain Python and git. They read commits, so they work the same
@@ -132,8 +135,8 @@ python3 -m venv .venv
 If `python3 -m venv` fails too, its error message names the system package
 that is missing. On our test box that was `python3-venv`.
 
-Step 2 overwrites any file named `architect.md`, `executor.md`, `reviewer.md`
-or `retro.md` that is already in `.claude/agents/`. Move yours aside first.
+Step 2 overwrites any file named `architect.md`, `executor.md`, `reviewer.md`,
+`tester.md`, `helper.md` or `retro.md` that is already in `.claude/agents/`. Move yours aside first.
 
 Step 3 prints the config file it found and the four check names.
 
@@ -224,13 +227,13 @@ proposed for deletion, so the rulebook shrinks as well as grows.
   and, for the executor, its own worktree. Whether your tool honours those
   depends on the tool and its version. With another agent tool, use the text
   as the system prompt.
-- **The role files are short on purpose.** 45 to 69 lines each. Our own
+- **The role files are short on purpose.** 27 to 98 lines each. Our own
   working copies are longer and full of project detail. These are the parts
   that carry over to any codebase.
 - **Charter path.** The role files name the charter as
   `agent-kit/charter-core.md`. Installed under `.claude/`, the real path is
   `.claude/agent-kit/charter-core.md`. If your agent does not find it, fix the
-  `agent-kit/` paths in the four role files (7 lines).
+  `agent-kit/` paths in the six role files (21 lines).
 - **Last commit only.** `ticket-key` and `rule3` read the message of the last
   commit in the range, and skip a merge commit. `file-growth` and
   `duplicate-helpers` read every changed file in the range.
@@ -243,13 +246,16 @@ proposed for deletion, so the rulebook shrinks as well as grows.
 - **`duplicate-helpers` reads Python only.** It compares module-level `def`
   names in `.py` files inside the same top-level folder.
 - **No tracker client and no scheduler.** The role files tell agents to claim
-  work in your tracker, and the retro role is written to run weekly. The kit
+  work in your tracker, and the retro role is written to run weekly by default. The kit
   ships no code that talks to a tracker or starts an agent. The checks only
   match `ticket_pattern` against commit messages.
 - **Tested on Linux only.** The tests run in CI on Python 3.10 to 3.13.
 - **Serena and graphify are not wired in.** The role files and the charter do
   not mention either tool. [TOOLS.md](TOOLS.md) shows the setup we ran and
   what we did not test.
+- **`patterns/` describes checks the kit does not ship.** The role files point
+  to these pages for mutation testing, test picking, the review verdict block,
+  the design gate and brief checks. Follow them by hand or build your own.
 - **`tools/codemap/` is not usable yet.** It is a library and its tests, with
   no command to run.
 
@@ -263,7 +269,7 @@ python3 -m pip install -r requirements-dev.txt
 (cd tools/codemap && python3 -m pytest -q)
 ```
 
-36 kit tests and 49 codemap tests. Each kit test builds its case by hand, so
+39 kit tests and 49 codemap tests. Each kit test builds its case by hand, so
 that suite needs no network. The codemap tests run `git`, `bash` and `tar` in
 temp folders.
 

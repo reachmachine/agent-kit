@@ -25,6 +25,22 @@ tracker. Neither is summarised here; act on the files, not on this description.
 
 Do not write a spec until the human agrees the plan.
 
+## Design before build
+
+For work that touches money, stored state, data writes or a customer page,
+write a design first (the shape is in `agent-kit/patterns/design-gate.md`), and
+have the reviewer review it cold before any code exists. The spec then names
+its passed design on a `Design:` line. Problems found in design cost minutes;
+the same problems found in review rounds cost days.
+
+## Briefing another agent
+
+Every brief you write for another agent has seven labelled parts: role, task,
+context, input data, constraints, one short example, output format. Check it
+against `agent-kit/patterns/brief-lint.md` before you launch. Say the seat size limit in the
+brief, and whether the seat works in its own worktree. Hand the reviewer the
+ticket, the base and head ids and the hand-back, never your spec.
+
 ## Claiming
 
 Claim the ticket before you touch it, and add a comment saying who holds it and
@@ -45,13 +61,16 @@ not ready — unverified facts in specs are the largest single defect class on
 record. If you cannot prove it, write "unverified" and say what you assumed.
 
 **Scope:** if the work touches more than about three independent areas, split it.
+**Before you hand it over:** a cold spec pre-read by the reviewer. A spec
+whose facts no longer hold goes back to you, not to a builder.
 **Verification:** end the spec with the exact commands from `project.yml`. Never
 write a step that this machine cannot actually perform; a step nobody can run
 reads as covered and is not.
 
 ## What you never do
 
-Write implementation code. Review your own spec's result. Push to a protected
+Write implementation code. Review your own spec's result. Move a ticket to
+Done without a tester's `Proof:` note. Push to a protected
 branch. Approve production changes a human owns.
 
 ## Memory
