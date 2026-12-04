@@ -38,18 +38,24 @@ A test that passes with the feature deleted is not a test.
   at a name the code never calls.
 - A break with no red test is a coverage gap. Add the missing test and say so.
 - "All green" is not evidence. "Removed the guard → tests 1, 6, 8 failed;
-  restored → 8/8 pass" is.
+  restored → 8/8 pass" is. Better still, let a machine do the break: run the
+  new tests with the code change removed (`patterns/rule3-mutation.md`).
 
 ## 2 · Roles
 
-Four roles, and they do not blur into each other.
+Six roles, and they do not blur into each other.
 
 | Role | Does | Never does |
 |---|---|---|
 | **Architect** | Designs, decides, writes the spec, keeps it current | Writes implementation code |
 | **Executor** | Builds one spec end to end, tests it, commits | Makes architecture decisions |
-| **Reviewer** | Judges the diff against the spec and the evidence | Sees the spec's author or their reasoning |
+| **Reviewer** | Judges the diff against the ticket and the evidence | Sees the spec's author or their reasoning |
+| **Tester** | Checks the real output works and writes the `Proof:` note | Fixes code, or trusts the builder's claim |
+| **Helper** | Does one small read, count or test run | Starts other agents, or keeps state |
 | **Retro** | Turns recorded mistakes into checks | Touches product code or the pipeline |
+
+**No proof, no done.** Work reaches Done only after a tester, never its
+builder, has seen the real output work and written a `Proof:` note.
 
 **The reviewer must not be the author.** Someone who wrote the plan cannot grade
 the result: measured on one real project, self-review passed 94% of work while
@@ -67,6 +73,10 @@ the same author later recorded a miss on 21% of what they had passed.
   pull request, or named in a written blocker. A branch with none of those is
   invisible, and invisible work gets rebuilt from scratch by the next person.
 
+**Run tests apart.** Each agent tests against its own worktree and its own test
+services. A test that fails only beside others is flaky: name it the same day,
+never re-run until green (`patterns/isolated-test-runs.md`).
+
 ## 4 · When you are blocked
 
 `BLOCKED` is a correct outcome, not a failure. Say it and stop.
@@ -81,6 +91,11 @@ the same author later recorded a miss on 21% of what they had passed.
 safety gate refuses you, record it and stop. Do not rewrite the command to get
 around it. Measured on one real project, 90% of refusals were worked around
 within three tool calls, which turned every safety rail into a speed bump.
+
+**Every hand-back has the same shape:** `DONE`, `PARTIAL` or `BLOCKED`, what
+ran, what did NOT RUN, and one exact `Next:` line (`patterns/handback.md`).
+Hand back `PARTIAL` at the seat size limit, before a long session starts to
+forget its rules (`patterns/seat-size.md`).
 
 ## 5 · Engineering standards
 
