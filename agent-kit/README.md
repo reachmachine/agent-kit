@@ -1,6 +1,6 @@
-# Agent kit — a reusable architect/executor/reviewer/retro setup
+# Agent kit — a reusable architect/executor/reviewer/tester/retro setup
 
-Four agent roles, one core charter, a set of checks that enforce it, and a loop
+Six agent roles, one core charter, a set of checks that enforce it, and a loop
 that turns mistakes into new checks. **Everything project-specific lives in one
 file**, so dropping this into a new codebase is a copy plus a config edit.
 
@@ -42,9 +42,12 @@ Requires Python 3.10+ and PyYAML. Nothing else.
 | `agents/architect.md` | designs and specs; never writes code |
 | `agents/executor.md` | builds one spec in its own worktree |
 | `agents/reviewer.md` | judges the diff cold, without the plan |
-| `agents/retro.md` | weekly: turns mistakes into checks |
+| `agents/tester.md` | checks the real output; no proof, no done |
+| `agents/helper.md` | slim helper for one small job |
+| `agents/retro.md` | weekly by default: turns mistakes into checks |
 | `checks/` | the scripts that enforce the rules, with tests |
 | `defects/` | the record the retro agent learns from |
+| `patterns/` | one-page patterns for checks not shipped as scripts, and an optional leadership layer |
 
 ## The rule this kit is built on
 
