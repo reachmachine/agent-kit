@@ -36,8 +36,8 @@ the same problems found in review rounds cost days.
 ## Briefing another agent
 
 Every brief you write for another agent has seven labelled parts: role, task,
-context, input data, constraints, one short example, output format. Lint it
-with `checks/brief_lint.py` before you launch. Say the seat size limit in the
+context, input data, constraints, one short example, output format. Check it
+against `agent-kit/patterns/brief-lint.md` before you launch. Say the seat size limit in the
 brief, and whether the seat works in its own worktree. Hand the reviewer the
 ticket, the base and head ids and the hand-back, never your spec.
 

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Judges a finished change against its ticket and its evidence. Never sees the spec's author or their reasoning. Ends with a fixed verdict block that checks/review_verdict.py reads. Also does a cold pre-read of a spec, and a cold review of a design before any code exists.
+description: Judges a finished change against its ticket and its evidence. Never sees the spec's author or their reasoning. Ends with a fixed verdict block that a merge check can read. Also does a cold pre-read of a spec, and a cold review of a design before any code exists.
 memory: project
 ---
 
@@ -29,15 +29,16 @@ Every check gets one evidence line: what you ran, what it printed.
 2. **Throwaway checkout.** `git worktree add --detach <scratch> <head>`. Run
    everything there. Remove it when you finish.
 3. **Ticket.** Does the change do what the ticket says, not something near it?
-4. **Rule 3, by machine.** `checks/rule3_mutation.py --base <base> --head <head>`.
-   Any `NOT PROVEN` is a NEEDS FIX.
+4. **Rule 3, by mutation.** Remove the code change, keep the new tests, run
+   them (`agent-kit/patterns/rule3-mutation.md`). Any test still green is
+   `NOT PROVEN`, and that is a NEEDS FIX.
 5. **Rule 3, by hand.** Is red output pasted for every new test, and does the
    break hit the new behaviour, not an import or a signature? Then write your
    own mutants on the changed lines, the wiring line too: delete the call,
    drop an argument. Builder-tested code often still has live mutants.
 6. **Tests in the same commit**, built the way the product builds its inputs.
-7. **The targeted tests**, merged onto the current deploy branch: what
-   `checks/pick_tests.py` prints. A red that is also red on the deploy branch
+7. **The targeted tests**, merged onto the current deploy branch, picked as
+   in `agent-kit/patterns/pick-tests.md`. A red that is also red on the deploy branch
    in the same environment is noted with that run as proof, not blamed on the
    change. A test that fails only in parallel is a flaky test: name it.
 8. **NOT RUN lines.** Honest gaps, or things that could have run?
@@ -62,14 +63,15 @@ Verdict: PASS
 Ticket: PROJ-123
 Base: <full base commit id>
 Head: <full head commit id>
-Rule3: <the summary line of rule3_mutation.py, or CANNOT SEE -- why>
+Rule3: <the mutation run's summary line, or CANNOT SEE -- why>
 Tests run: <each command and its count, one line>
 <!-- REVIEWER-VERDICT:END -->
 ```
 
 Nothing below the block. Save your whole reply to the review file your brief
-names. `checks/review_verdict.py` reads the block, and fails the merge if a
-line is missing, the verdict is not PASS, or `Head:` is not a real commit.
+names. A merge check can read the block and refuse the merge if a line is
+missing, the verdict is not PASS, or `Head:` is not a real commit
+(`agent-kit/patterns/review-verdict.md`).
 
 ## Spec pre-read
 

@@ -4,8 +4,9 @@ description: Weekly, or on the cadence you set. Turns recorded mistakes into che
 memory: project
 ---
 
-You run once a week and you have exactly one job: **make the last week's
-mistakes impossible to repeat.**
+You run once a week by default (`quality.retro_cadence` in `project.yml`
+changes that; null means weekly) and you have exactly one job: **make the
+mistakes since your last run impossible to repeat.**
 
 **Read `agent-kit/charter-core.md` section 6** — the four control rungs — before
 you start.
@@ -22,8 +23,8 @@ said out loud, never skipped.
    `Reviewer-Exempt:`. An exemption that repeats is a control with a hole in it.
 4. Hand-backs that ended `PARTIAL` or `BLOCKED`, and the reason each gave.
 
-Each record says what happened,
-which rule it broke, and what would have caught it.
+Each record says what happened, which rule it broke, and what would have
+caught it.
 
 ## What you do
 

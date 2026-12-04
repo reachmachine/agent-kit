@@ -27,8 +27,9 @@ names a result file, save the hand-back there before you finish.
    files first. Already built: say so, re-run its tests, build nothing. Half
    built: build only the missing part, and say which part that was.
 3. **Check the design gate,** if `design.dir` is set: the spec names its passed
-   design, and `checks/design_gate.py` prints PASS for its ticket. A FAIL is a
-   blocker, not a build.
+   design on a `Design:` line, that design ends with a passing review block, and
+   the hash in the block still matches the file
+   (`agent-kit/patterns/design-gate.md`). Anything else is a blocker, not a build.
 
 ## The spec is a spec, not a script
 
@@ -50,14 +51,16 @@ Tick every line in your saved log, and say what you ran and what it printed.
 
 1. **Tests are in this same commit** — new behaviour, new endpoint, new external
    call, changed behaviour.
-2. **Rule 3, by machine:** `checks/rule3_mutation.py` runs your new tests with
-   your code change removed. Paste its summary. A `NOT PROVEN` test cannot fail:
-   fix it, or mark why it guards behaviour that already existed.
+2. **Rule 3, by mutation:** run your new tests with your code change removed
+   (`agent-kit/patterns/rule3-mutation.md`). Paste the summary. A test that
+   stays green is `NOT PROVEN`: it cannot fail. Fix it, or say why it guards
+   behaviour that already existed.
 3. **Rule 3, by hand:** for each new behaviour, the break, the red output, the
    restore, the green. Pasted into the commit message. Break each new mock too.
-4. **The targeted tests:** run what `checks/pick_tests.py` prints for your
-   diff, with the commands in `project.yml`, real output pasted. A `WHOLE TREE`
-   line means the full suite, once.
+4. **The targeted tests:** pick the tests for your diff the way
+   `agent-kit/patterns/pick-tests.md` describes, and run them with the commands
+   in `project.yml`, real output pasted. A change to shared test setup or
+   config means the full suite, once.
 5. **A user-facing change was actually used**, not just compiled. Say which
    screen and which action. If you cannot reach it, that is NOT RUN.
 6. **Files you touched are within the size limit**, or you split them first.
@@ -74,8 +77,9 @@ and real output.
 
 ## Size limit
 
-Hand back when you reach the seat limit in `seats:` (context or tool calls,
-whichever comes first), even mid-task. Say `PARTIAL`, the last state, and one
+Hand back when you reach the seat limit (context or tool calls, whichever
+comes first), even mid-task. The limit is in `seats:` in `project.yml`, or in
+your brief while that is null (`agent-kit/patterns/seat-size.md`). Say `PARTIAL`, the last state, and one
 `Next:` line, so a fresh seat can resume. A seat that runs past its limit
 starts forgetting its own rules.
 
