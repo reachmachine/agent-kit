@@ -94,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         results = collect(ctx, config, args.only)
+    except git_ctx.GitContextError as exc:
+        print(f"Cannot read comparison files: {exc}", file=sys.stderr)
+        return 2
     except ConfigError as exc:
         print(f"Kit misconfigured: {exc}", file=sys.stderr)
         return 2

@@ -314,3 +314,49 @@ def test_git_range_exit_status(tmp_path, monkeypatch, capsys, base, head, expect
         assert "nothing to check" not in output.out
     else:
         assert "nothing to check" in output.out
+
+
+@pytest.mark.parametrize("path", ["large.py", "large file.py", "folder with spaces/large.py", "caf\u00e9.py"])
+@pytest.mark.parametrize("operation", ["add", "grow", "delete"])
+def test_git_paths_preserve_file_growth_results(tmp_path, monkeypatch, capsys, path, operation):
+    def git(*args):
+        subprocess.run(
+            ["git", "-C", str(tmp_path), "-c", "user.name=Test",
+             "-c", "user.email=test@example.com", "-c", "commit.gpgSign=false",
+             "-c", "core.quotePath=true", *args],
+            check=True, capture_output=True,
+        )
+
+    git("init", "-q")
+    target = tmp_path / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    initial_lines = {"add": 0, "grow": 300, "delete": 301}[operation]
+    if initial_lines:
+        target.write_bytes(b"pass\n" * initial_lines)
+    git("add", ".")
+    git("commit", "--allow-empty", "-qm", "baseline")
+    if operation == "delete":
+        target.unlink()
+    else:
+        target.write_bytes(b"pass\n" * 301)
+    (tmp_path / "small.py").write_bytes(b"pass\n")
+    git("add", ".")
+    git("commit", "-qm", "change files")
+
+    context = from_git(tmp_path)
+    assert set(context.paths()) == {path, "small.py"}
+    change = next(change for change in context.changes if change.path == path)
+    assert change.lines_before == initial_lines
+    assert change.lines_after == (0 if operation == "delete" else 301)
+    assert len(change.added_lines) == {"add": 301, "grow": 1, "delete": 0}[operation]
+
+    config = tmp_path / "project.yml"
+    config.write_text("limits: {max_file_lines: 300}\n", encoding="utf-8")
+    monkeypatch.setenv("AGENT_KIT_CONFIG", str(config))
+    result = run_all.main(["--repo", str(tmp_path), "--only", "file-growth"])
+    output = capsys.readouterr()
+    assert output.err == ""
+    assert result == (0 if operation == "delete" else 1)
+    if operation != "delete":
+        assert path in output.out
+        assert "301" in output.out
